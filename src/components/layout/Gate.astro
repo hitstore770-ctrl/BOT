@@ -1,0 +1,16 @@
+---
+import { gate } from '../../config/contentConfig';
+---
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-desc">
+  <div class="gate__panel">
+    <span class="gate__eyebrow">{gate.eyebrow}</span>
+    <hr class="gate__rule" />
+    <p class="gate__title" id="gate-title">{gate.title}</p>
+    <p class="gate__question">{gate.question}</p>
+    <p class="gate__text" id="gate-desc">{gate.explanation}</p>
+    <div class="gate__actions">
+      <button type="button" class="gate__btn gate__btn--yes" data-gate="yes">{gate.yes}</button>
+      <button type="button" class="gate__btn gate__btn--no" data-gate="no">{gate.no}</button>
+    </div>
+  </div>
+</div>

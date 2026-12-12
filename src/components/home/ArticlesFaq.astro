@@ -1,0 +1,56 @@
+---
+import { articles, articlesSection, faq, faqSection, trackById, ui } from '../../config/contentConfig';
+import { readingMinutes, formatHebrewDate } from '../../lib/utils';
+---
+<section class="section section--sand" id="learn" aria-labelledby="articles-title">
+  <div class="container">
+    <header class="section-head reveal">
+      <h2 id="articles-title">{articlesSection.title}</h2>
+      <p>{articlesSection.subtitle}</p>
+    </header>
+    <div class="articles">
+      {articles.map((a) => (
+        <a class="article-card reveal" href={`/articles/${a.slug}`}>
+          <span class="article-card__meta">
+            <span>{trackById(a.segment).label}</span>
+            <span>{ui.readingTime(readingMinutes(a))}</span>
+          </span>
+          <h3>{a.title}</h3>
+          <p>{a.excerpt}</p>
+          <span class="article-card__meta">{ui.updated}: <time datetime={a.updated}>{formatHebrewDate(a.updated)}</time></span>
+          <span class="article-card__more">{ui.readMore}</span>
+        </a>
+      ))}
+    </div>
+
+    <div id="faq">
+      <header class="section-head reveal">
+        <h2>{faqSection.title}</h2>
+        <p>{faqSection.subtitle}</p>
+      </header>
+      <div class="tabs" role="tablist" aria-label="נושאי שאלות" data-tabs="faq">
+        {faqSection.tabs.map((t, i) => (
+          <button type="button" class="tab" role="tab" id={`ft-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`fp-${t.id}`} tabindex={i === 0 ? 0 : -1} data-panel={t.id}>{t.label}</button>
+        ))}
+      </div>
+      {faqSection.tabs.map((t, i) => (
+        <div class="faq__panel" id={`fp-${t.id}`} role="tabpanel" aria-labelledby={`ft-${t.id}`} hidden={i !== 0}>
+          <div class="acc" data-accordion>
+            {faq.filter((f) => f.segment === t.id).map((f, j) => (
+              <div class="acc__item">
+                <h3 style="font-size:inherit;font-weight:inherit">
+                  <button type="button" class="acc__btn" aria-expanded="false" aria-controls={`fa-${t.id}-${j}`} id={`fq-${t.id}-${j}`}>
+                    <span>{f.q}</span><span class="acc__icon" aria-hidden="true"></span>
+                  </button>
+                </h3>
+                <div class="acc__panel" id={`fa-${t.id}-${j}`} role="region" aria-labelledby={`fq-${t.id}-${j}`}>
+                  <div><p>{f.a}</p></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

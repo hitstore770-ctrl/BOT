@@ -1,0 +1,76 @@
+---
+/**
+ * אזור אישי — מעטפת. החיבור בפועל (אימות, ספריית הקלטות) מגיע מה-Backend
+ * דרך integrations.portalLoginEndpoint ועוגיית auth_session שנקבעת בשרת.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { brand, tracks } from '../config/contentConfig';
+---
+<BaseLayout title={`אזור אישי — ${brand.nameNatural}`} noindex orgGraph={false}>
+  <section class="section">
+    <div class="container split">
+      <div>
+        <span class="eyebrow">אזור אישי</span>
+        <h1 style="font-size:clamp(2.125rem,1.5rem+2.6vw,3.25rem);font-weight:300;margin-bottom:16px">החומרים שלך, במקום אחד.</h1>
+        <p style="color:var(--ink-2);font-size:1.125rem;font-weight:300">הקלטות המפגשים, חוברות העבודה ודפי הסיכום של המסלול שלך.</p>
+        <div data-portal-library hidden>
+          <h2 style="font-size:1.375rem;margin:32px 0 12px">הספרייה שלך</h2>
+          <div aria-busy="true" aria-label="טוען">
+            <span class="skeleton skeleton-line" style="width:80%"></span>
+            <span class="skeleton skeleton-line" style="width:65%"></span>
+            <span class="skeleton skeleton-line" style="width:72%"></span>
+          </div>
+        </div>
+      </div>
+      <div class="panel" data-portal-login>
+        <h2 style="font-size:1.5rem;margin-bottom:8px">כניסה</h2>
+        <p style="color:var(--ink-2)">יש להזין את המייל שאיתו נרשמת.</p>
+        <form class="form" data-form="portal" novalidate>
+          <input type="hidden" name="stage" />
+          <div class="field">
+            <label for="portal-email">אימייל</label>
+            <input id="portal-email" name="email" type="email" autocomplete="email" dir="ltr" required aria-describedby="portal-email-err" />
+            <span class="field__error" id="portal-email-err" role="alert"></span>
+          </div>
+          <p class="form__status" role="status" style="color:var(--ink-2)"></p>
+          <button type="submit" class="btn btn-primary btn-block">המשך</button>
+        </form>
+        <p class="form__note" style="margin-top:20px">עדיין לא נרשמת? אפשר להתחיל מאחת החוברות במתנה:</p>
+        <ul class="list-plain" style="margin-top:8px">
+          {tracks.map((t) => <li><a class="link" href={t.guideRoute}>"{t.guide.name}"</a></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { isValidEmail } from '../lib/validation';
+  import { isMember } from '../lib/cookieManager';
+
+  const form = document.querySelector<HTMLFormElement>('form[data-form="portal"]');
+  const params = new URLSearchParams(location.search);
+  if (form) {
+    (form.elements.namedItem('stage') as HTMLInputElement).value = params.get('stage') || '';
+    if (isMember()) document.querySelector<HTMLElement>('[data-portal-library]')!.hidden = false;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = (form.elements.namedItem('email') as HTMLInputElement).value.trim();
+      const err = document.getElementById('portal-email-err')!;
+      const status = form.querySelector('.form__status')!;
+      err.textContent = isValidEmail(email) ? '' : 'כתובת המייל לא נראית תקינה';
+      if (err.textContent) return;
+      const cfg = JSON.parse(document.getElementById('client-config')!.textContent || '{}');
+      try {
+        const res = await fetch(cfg.integrations.portalLoginEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, stage: params.get('stage'), utm_source: params.get('utm_source') }),
+        });
+        status.textContent = res.ok ? 'שלחנו אלייך מייל עם קישור כניסה.' : 'האזור האישי ייפתח בקרוב. בינתיים אפשר לכתוב לנו בוואטסאפ.';
+      } catch {
+        status.textContent = 'האזור האישי ייפתח בקרוב. בינתיים אפשר לכתוב לנו בוואטסאפ.';
+      }
+    });
+  }
+</script>

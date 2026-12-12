@@ -1,0 +1,94 @@
+---
+/** דף מסלול (/shidduchim, /kalla, /coaching) — נבנה כולו מתוך contentConfig */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Booklet from '../ui/Booklet.astro';
+import { trackById, testimonials, faq, pillars, admin, gateway, closing, type Segment } from '../../config/contentConfig';
+import { breadcrumbNode, faqNode } from '../../lib/schema';
+import { whatsappLink } from '../../lib/utils';
+import Icon from '../ui/Icon.astro';
+
+interface Props { segment: Segment }
+const t = trackById(Astro.props.segment);
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const items = faq.filter((f) => f.segment === t.id);
+const quotes = testimonials.items.filter((q) => q.segment === t.id);
+const waitlist = admin.waitlist[t.id];
+const faqLd = { '@context': 'https://schema.org', ...faqNode(`${site}${t.route}`, items) };
+---
+<BaseLayout
+  title={`${t.course.name} — שושי הורוביץ ודיני אופן`}
+  description={t.course.description}
+  jsonLd={[breadcrumbNode(site, [{ name: 'דף הבית', path: '/' }, { name: t.course.name, path: t.route }]), faqLd]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="crumbs" aria-label="פירורי לחם"><a href="/">דף הבית</a> / <span aria-current="page">{t.label}</span></nav>
+      <span class="eyebrow">{t.tag}</span>
+      <h1>{t.course.name}</h1>
+      <p>{t.description}</p>
+      <div class="hero__actions" style="margin-top:28px">
+        <a class="btn btn-primary" href={whatsappLink(t.whatsappText)} target="_blank" rel="noopener" data-track-event="whatsapp_click" data-track-label={`track_${t.id}`}>
+          <Icon name="whatsapp" /> {waitlist ? t.waitlistCta.replace(' ←', '') : closing.primary}
+        </a>
+        {t.id === 'coaching30' && admin.coachingAvailability.enabled && <span class="badge" data-live="coachingAvailability">{admin.coachingAvailability.text}</span>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <h2 class="section-head" style="font-size:clamp(1.75rem,1.3rem+1.6vw,2.5rem);margin-bottom:24px">{pillars.title}</h2>
+        <ul class="list-plain">
+          {pillars.items.map((p) => (
+            <li class="pillar" style="padding:20px 0">
+              <span class="pillar__n">{p.n}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <aside class="panel" aria-labelledby="track-guide-title">
+        <div class="guide-cover"><Booklet track={t} large /></div>
+        <h2 id="track-guide-title" style="font-size:1.5rem;margin:16px 0 8px">"{t.guide.name}"</h2>
+        <p style="color:var(--ink-2)">{t.guide.prizeText}</p>
+        <button type="button" class="link card__peek" data-open-dialog={`peek-${t.id}`}>{gateway.peekLabel}</button>
+        <a class="btn btn-primary btn-block" href={t.guideRoute} data-claim={t.id} data-claim-btn={t.id}>{t.guide.claimCta}</a>
+      </aside>
+    </div>
+  </section>
+
+  {quotes.length > 0 && (
+    <section class="section section--sand">
+      <div class="container">
+        <div class="quotes">
+          {quotes.map((q) => (
+            <figure class="quote">
+              <blockquote><p style="margin:0">"{q.text}"</p></blockquote>
+              <figcaption><span>— {q.author}</span><span class="badge">{q.badge}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="faq">
+    <div class="container">
+      <header class="section-head"><h2>שאלות ותשובות</h2></header>
+      <div class="acc" data-accordion>
+        {items.map((f, j) => (
+          <div class="acc__item">
+            <h3 style="font-size:inherit;font-weight:inherit">
+              <button type="button" class="acc__btn" aria-expanded="false" aria-controls={`ta-${j}`} id={`tq-${j}`}>
+                <span>{f.q}</span><span class="acc__icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="acc__panel" id={`ta-${j}`} role="region" aria-labelledby={`tq-${j}`}><div><p>{f.a}</p></div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

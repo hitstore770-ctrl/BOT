@@ -1,0 +1,27 @@
+---
+import { brand, nav, ui } from '../../config/contentConfig';
+const path = Astro.url.pathname.replace(/\.html$/, '');
+---
+<header class="header" id="header">
+  <div class="container header__inner">
+    <a class="logo" href="/" aria-label={`${brand.name} — דף הבית`}>
+      <span class="logo__name">{brand.name}</span>
+      <span class="logo__sub">{brand.tagline}</span>
+    </a>
+    <nav class="nav" aria-label="ניווט ראשי">
+      <ul>
+        {nav.links.map((l) => (
+          <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="header__actions">
+      <a class="header__portal" href={nav.portal.href}>{nav.portal.label}</a>
+      <a class="btn btn-outline btn-small" href={nav.cta.href} data-scroll-paths>{nav.cta.label}</a>
+    </div>
+    <button type="button" class="burger" aria-label={ui.menuOpen} aria-controls="drawer" aria-expanded="false" data-drawer-open>
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>

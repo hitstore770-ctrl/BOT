@@ -1,0 +1,18 @@
+---
+/** מוקאפ וקטורי (CSS) של חוברת PDF כרוכה — ללא תמונות */
+import type { Track } from '../../config/contentConfig';
+interface Props { track: Track; large?: boolean }
+const { track, large = false } = Astro.props;
+---
+<div class:list={['booklet', { 'booklet--large': large }]} data-track={track.id} role="img" aria-label={`כריכת החוברת "${track.guide.name}" — ${track.guide.subtitle}`}>
+  <span class="booklet__page booklet__page--3"></span>
+  <span class="booklet__page booklet__page--2"></span>
+  <div class="booklet__cover" aria-hidden="true">
+    <span class="booklet__num">{track.index}</span>
+    <span class="booklet__title">{track.guide.name}</span>
+    <span class="booklet__rule"></span>
+    <span class="booklet__sub">{track.guide.subtitle}</span>
+    <span class="booklet__foot"><span>שושי & דיני</span><span class="booklet__pdf">PDF</span></span>
+  </div>
+  <span class="booklet__coil" aria-hidden="true"></span>
+</div>

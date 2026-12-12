@@ -1,0 +1,72 @@
+---
+/**
+ * מחולל קישורים עם UTM (כלי פנימי לשושי ודיני). חסום ב-robots ו-noindex.
+ * אם מוגדר integrations.shortenerEndpoint — הקישור נשלח לקיצור.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { tracks, brand } from '../../config/contentConfig';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+const destinations = [
+  { label: 'דף הבית', path: '/' },
+  ...tracks.flatMap((t) => [
+    { label: t.course.name, path: t.route },
+    { label: `מדריך: ${t.guide.name}`, path: t.guideRoute },
+  ]),
+];
+---
+<BaseLayout title={`מחולל קישורים — ${brand.nameNatural}`} noindex orgGraph={false}>
+  <section class="section">
+    <div class="container" style="max-width:720px">
+      <h1 style="font-size:2.25rem;font-weight:300;margin-bottom:24px">מחולל קישורים עם UTM</h1>
+      <form class="form panel" data-utm-form data-site={site}>
+        <div class="field">
+          <label for="u-dest">יעד</label>
+          <select id="u-dest" name="dest">{destinations.map((d) => <option value={d.path}>{d.label}</option>)}</select>
+        </div>
+        <div class="field"><label for="u-source">מקור (utm_source)</label><input id="u-source" name="utm_source" dir="ltr" placeholder="whatsapp / instagram / newsletter" /></div>
+        <div class="field"><label for="u-medium">ערוץ (utm_medium)</label><input id="u-medium" name="utm_medium" dir="ltr" placeholder="status / story / group" /></div>
+        <div class="field"><label for="u-campaign">קמפיין (utm_campaign)</label><input id="u-campaign" name="utm_campaign" dir="ltr" placeholder="kalla-zoom-jan" /></div>
+        <div class="field">
+          <label for="u-stage">שלב קהל (stage)</label>
+          <select id="u-stage" name="stage"><option value="">ללא</option>{tracks.map((t) => <option value={t.id}>{t.label}</option>)}</select>
+        </div>
+        <div class="field">
+          <label for="u-out">הקישור</label>
+          <input id="u-out" name="out" dir="ltr" readonly />
+        </div>
+        <button type="button" class="btn btn-primary" data-copy>העתקה</button>
+        <p class="form__note" role="status" data-copy-status></p>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-utm-form]');
+  if (form) {
+    const out = form.elements.namedItem('out') as HTMLInputElement;
+    const cfg = JSON.parse(document.getElementById('client-config')!.textContent || '{}');
+    const build = () => {
+      const fd = new FormData(form);
+      const url = new URL(String(fd.get('dest')), form.dataset.site || location.origin);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'stage'].forEach((k) => {
+        const v = String(fd.get(k) || '').trim();
+        if (v) url.searchParams.set(k, v.toLowerCase().replace(/\s+/g, '-'));
+      });
+      out.value = url.toString();
+    };
+    form.addEventListener('input', build);
+    build();
+    form.querySelector('[data-copy]')!.addEventListener('click', async () => {
+      let link = out.value;
+      if (cfg.integrations.shortenerEndpoint) {
+        try {
+          const r = await fetch(cfg.integrations.shortenerEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: link }) });
+          if (r.ok) link = (await r.json()).short || link;
+        } catch { /* נשאר הקישור המלא */ }
+      }
+      await navigator.clipboard?.writeText(link).catch(() => {});
+      form.querySelector('[data-copy-status]')!.textContent = `הועתק: ${link}`;
+    });
+  }
+</script>

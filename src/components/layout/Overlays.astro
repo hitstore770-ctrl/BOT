@@ -1,0 +1,29 @@
+---
+import { consentBanner, nudges, ui, closing } from '../../config/contentConfig';
+import { whatsappLink } from '../../lib/utils';
+import Icon from '../ui/Icon.astro';
+---
+<a class="fab" href={whatsappLink(closing.whatsappDefault)} target="_blank" rel="noopener" data-wa-dynamic data-track-event="whatsapp_click" data-track-label="fab" aria-label="התייעצות בוואטסאפ">
+  <Icon name="whatsapp" /><span class="fab__label">{ui.whatsappFloat}</span>
+</a>
+<button type="button" class="to-top" aria-label={ui.backToTop} data-to-top><Icon name="up" size={18} /></button>
+<button type="button" class="a11y-trigger" aria-label="תפריט נגישות" data-open-dialog="a11y-dialog"><Icon name="a11y" size={20} /></button>
+
+<section class="consent" id="consent" aria-labelledby="consent-title" hidden>
+  <h2 id="consent-title">{consentBanner.title}</h2>
+  <p>{consentBanner.text}</p>
+  <div class="consent__actions">
+    <button type="button" class="btn btn-primary btn-small" data-consent="all">{consentBanner.accept}</button>
+    <button type="button" class="btn btn-quiet btn-small" data-consent="essential">{consentBanner.essential}</button>
+    <button type="button" class="link link-muted" data-open-dialog="privacy-dialog" style="font-size:.875rem">{consentBanner.more}</button>
+  </div>
+</section>
+
+<div class="toast" id="visit-nudge" role="status" hidden>
+  <span>{nudges.visit.text}</span>
+  <div class="toast__actions">
+    <a class="btn btn-primary btn-small" href={whatsappLink(closing.whatsappDefault)} target="_blank" rel="noopener" data-wa-dynamic data-track-event="whatsapp_click" data-track-label="visit_nudge">{nudges.visit.cta}</a>
+    <button type="button" class="btn btn-quiet btn-small" data-dismiss-nudge>{nudges.visit.dismiss}</button>
+  </div>
+</div>
+<div class="visually-hidden" aria-live="polite" id="live-region"></div>

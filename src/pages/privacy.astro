@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { privacy as p, brand, contact } from '../config/contentConfig';
+import { formatHebrewDate } from '../lib/utils';
+---
+<BaseLayout title={`${p.title} — ${brand.nameNatural}`} description="איך שושי הורוביץ ודיני אופן שומרות על הפרטיות והדיסקרטיות שלך." orgGraph={false}>
+  <section class="page-hero">
+    <div class="container"><h1>{p.title}</h1></div>
+  </section>
+  <section class="section">
+    <div class="container legal prose">
+      {p.points.map((x) => (<><h2>{x.h}</h2><p>{x.p}</p></>))}
+      <h2>יצירת קשר</h2>
+      <p><a class="link" href={`mailto:${contact.email}`} dir="ltr">{contact.email}</a></p>
+      <p style="margin-top:32px;color:var(--ink-2);font-size:.875rem">עודכן לאחרונה: <time datetime={p.updated}>{formatHebrewDate(p.updated)}</time></p>
+    </div>
+  </section>
+</BaseLayout>

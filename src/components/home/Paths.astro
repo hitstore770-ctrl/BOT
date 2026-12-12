@@ -1,0 +1,17 @@
+---
+import { gateway, tracks } from '../../config/contentConfig';
+import PathCard from './PathCard.astro';
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+---
+<section class="section section--sand" id="paths" aria-labelledby="paths-title">
+  <div class="container">
+    <header class="section-head reveal">
+      <h2 id="paths-title">{gateway.title}</h2>
+      <p>{gateway.subtitle}</p>
+      <button type="button" class="btn btn-quiet btn-small paths__quiz" data-open-dialog="quiz-dialog" data-track-event="quiz_open">{gateway.quizCta}</button>
+    </header>
+    <div class="paths__grid">
+      {tracks.map((t) => <PathCard track={t} site={site} />)}
+    </div>
+  </div>
+</section>

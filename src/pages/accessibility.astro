@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { accessibility as a, contact, brand } from '../config/contentConfig';
+import { formatHebrewDate } from '../lib/utils';
+---
+<BaseLayout title={`${a.title} — ${brand.nameNatural}`} description={a.intro} orgGraph={false}>
+  <section class="page-hero">
+    <div class="container">
+      <h1>{a.title}</h1>
+      <p>{a.intro}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container legal prose">
+      <h2>מה הונגש באתר</h2>
+      <ul>{a.done.map((d) => <li>{d}</li>)}</ul>
+      <h2>תפריט הנגישות</h2>
+      <p>אפשר לפתוח את תפריט הנגישות בכל עמוד מהכפתור הקבוע בפינת המסך או מתחתית העמוד.
+        <button type="button" class="link" data-open-dialog="a11y-dialog">לפתיחת התפריט עכשיו</button>
+      </p>
+      <h2>מגבלות ידועות</h2>
+      <p>{a.limits}</p>
+      <h2>{a.contactTitle}</h2>
+      <p>{a.contactText}</p>
+      <ul>
+        <li>{contact.accessibilityCoordinator.name}</li>
+        <li><a class="link" href={`mailto:${contact.accessibilityCoordinator.email}`} dir="ltr">{contact.accessibilityCoordinator.email}</a></li>
+      </ul>
+      <p style="margin-top:32px;color:var(--ink-2);font-size:.875rem">עודכן לאחרונה: <time datetime={a.updated}>{formatHebrewDate(a.updated)}</time></p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import { pillars, admin } from '../../config/contentConfig';
+import { formatZoomDate } from '../../lib/utils';
+import Icon from '../ui/Icon.astro';
+const z = admin.nextZoom;
+const showZoom = z.enabled && new Date(z.start).getTime() > Date.now();
+---
+<section class="section section--sand" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <header class="section-head reveal"><h2 id="how-title">{pillars.title}</h2></header>
+    <div class="pillars">
+      {pillars.items.map((p) => (
+        <div class="pillar reveal">
+          <span class="pillar__n" aria-hidden="true">{p.n}</span>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+        </div>
+      ))}
+    </div>
+    {showZoom && (
+      <div class="zoom-strip reveal" data-zoom data-start={z.start} data-duration={z.durationMinutes} data-title={z.title} data-details={z.details}>
+        <span class="zoom-strip__label">{pillars.zoomLabel}</span>
+        <span class="zoom-strip__date">{formatZoomDate(z.start)}</span>
+        <span class="zoom-strip__actions">
+          <Icon name="calendar" size={18} />
+          <span class="visually-hidden">{pillars.addToCalendar}:</span>
+          <a class="link" href="#" data-gcal target="_blank" rel="noopener">{pillars.googleCalendar}</a>
+          <a class="link" href="#" data-ics>{pillars.icsLabel}</a>
+        </span>
+      </div>
+    )}
+  </div>
+</section>

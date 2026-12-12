@@ -1,0 +1,16 @@
+---
+/**
+ * חתימת יד וקטורית — Placeholder.
+ * להחלפה: לסרוק חתימה אמיתית, להמיר ל-SVG (stroke בלבד) ולהדביק את ה-path כאן
+ * או להחליף בקובץ /public/signatures/<name>.svg.
+ */
+interface Props { who: 'shoshi' | 'dini'; label: string }
+const { who, label } = Astro.props;
+const paths = {
+  shoshi: 'M6 52c8-18 14-30 22-30 6 0-2 22 4 22 7 0 9-18 15-18 5 0 1 14 6 14 6 0 8-12 13-12s2 10 8 10c7 0 10-16 17-16 5 0 0 14 6 14 9 0 18-10 26-14M40 60c22-4 52-6 80-6',
+  dini: 'M8 46c6-10 10-24 18-24 9 0 4 26-6 26-6 0 2-12 14-12 8 0 4 10 10 10 5 0 7-10 12-10 4 0 1 9 6 9 6 0 8-12 14-12 5 0 2 10 8 10 8 0 14-8 22-12M30 58c26-3 56-4 84-2',
+}[who];
+---
+<svg class="signature" viewBox="0 0 150 70" role="img" aria-label={`חתימה: ${label}`}>
+  <path d={paths} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

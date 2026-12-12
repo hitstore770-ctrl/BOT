@@ -1,0 +1,17 @@
+---
+import { closing } from '../../config/contentConfig';
+import { whatsappLink } from '../../lib/utils';
+import Icon from '../ui/Icon.astro';
+---
+<section class="section closing" aria-labelledby="closing-title">
+  <div class="container reveal">
+    <h2 id="closing-title">{closing.title}</h2>
+    <p>{closing.text}</p>
+    <div class="closing__actions">
+      <a class="btn btn-primary" href={whatsappLink(closing.whatsappDefault)} target="_blank" rel="noopener" data-wa-dynamic data-track-event="whatsapp_click" data-track-label="closing">
+        <Icon name="whatsapp" /> {closing.primary}
+      </a>
+      <button type="button" class="btn btn-outline" data-open-dialog="question-dialog" data-track-event="question_open">{closing.secondary}</button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,38 @@
+---
+/** דף נחיתה נקי למדריך PDF (/shidduchim-guide, /kalla-guide, /coaching-guide) */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Booklet from '../ui/Booklet.astro';
+import LeadForm from '../ui/LeadForm.astro';
+import { trackById, forms, type Segment } from '../../config/contentConfig';
+import { breadcrumbNode } from '../../lib/schema';
+
+interface Props { segment: Segment }
+const t = trackById(Astro.props.segment);
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+---
+<BaseLayout
+  title={`"${t.guide.name}" — מדריך PDF במתנה | שושי הורוביץ ודיני אופן`}
+  description={t.guide.prizeText}
+  orgGraph={true}
+  jsonLd={[breadcrumbNode(site, [{ name: 'דף הבית', path: '/' }, { name: t.guide.name, path: t.guideRoute }])]}
+>
+  <section class="section">
+    <div class="container split">
+      <div>
+        <nav class="crumbs" aria-label="פירורי לחם"><a href="/">דף הבית</a> / <a href={t.route}>{t.label}</a></nav>
+        <span class="eyebrow">{t.tag}</span>
+        <h1 style="font-size:clamp(2.125rem,1.5rem+2.6vw,3.25rem);font-weight:300;margin-bottom:16px">"{t.guide.name}"</h1>
+        <p style="font-size:1.1875rem;color:var(--ink-2);font-weight:300">{t.guide.subtitle}</p>
+        <div class="guide-cover" style="margin:32px 0"><Booklet track={t} large /></div>
+        <h2 style="font-size:1.25rem;margin-bottom:4px">מה בפנים</h2>
+        <ol class="peek__list">{t.guide.toc.map((c) => <li>{c}</li>)}</ol>
+      </div>
+      <div class="panel">
+        <h2 style="font-size:1.75rem;margin-bottom:8px">{forms.claim.title}</h2>
+        <p style="color:var(--ink-2)">{forms.claim.intro}</p>
+        <LeadForm id={`guide-${t.id}`} segment={t.id} />
+        <p style="margin-top:24px;font-size:.9375rem"><a class="link" href={t.route}>{t.secondaryCta}</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

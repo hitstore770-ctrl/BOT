@@ -1,0 +1,177 @@
+---
+import { tracks, forms, quiz, privacy, nudges, ui, a11yMenu, gateway, faqSection } from '../../config/contentConfig';
+import Icon from '../ui/Icon.astro';
+import Booklet from '../ui/Booklet.astro';
+import LeadForm from '../ui/LeadForm.astro';
+const f = forms.claim;
+const q = forms.question;
+---
+<!-- Quick-Claim: קבלת חוברת PDF מתוך דף הבית -->
+<dialog class="modal" id="claim-dialog" aria-labelledby="claim-title">
+  <div class="modal__inner">
+    <button type="button" class="icon-btn modal__close" aria-label={ui.close} data-close-dialog><Icon name="close" /></button>
+    <div data-claim-view="form">
+      {tracks.map((t) => (
+        <div class="peek__head" data-claim-head={t.id} hidden style="margin-bottom:24px">
+          <Booklet track={t} />
+          <div>
+            <span class="tag">{t.tag}</span>
+            <p style="font-family:var(--serif);font-size:1.25rem;margin:4px 0 0">"{t.guide.name}"</p>
+            <p class="field__hint" style="margin:0">{t.guide.subtitle}</p>
+          </div>
+        </div>
+      ))}
+      <h2 id="claim-title">{f.title}</h2>
+      <p class="modal__intro">{f.intro}</p>
+      <LeadForm id="claim" />
+    </div>
+    <div class="success" data-claim-view="success" hidden>
+      <h2 tabindex="-1">{f.successTitle}</h2>
+      <p class="modal__intro">{f.successText}</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="#" target="_blank" rel="noopener" data-pdf-link>{f.openPdf}</a>
+        <a class="btn btn-quiet" href="/portal">{f.toPortal}</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- הצצה לתוכן העניינים -->
+{tracks.map((t) => (
+  <dialog class="modal" id={`peek-${t.id}`} aria-labelledby={`peek-${t.id}-title`}>
+    <div class="modal__inner">
+      <button type="button" class="icon-btn modal__close" aria-label={ui.close} data-close-dialog><Icon name="close" /></button>
+      <div class="peek__head">
+        <Booklet track={t} />
+        <div>
+          <span class="tag">{gateway.peekLabel}</span>
+          <h2 id={`peek-${t.id}-title`} style="margin:6px 0 4px">"{t.guide.name}"</h2>
+          <p class="field__hint" style="margin:0">{t.guide.subtitle}</p>
+        </div>
+      </div>
+      <ol class="peek__list">
+        {t.guide.toc.map((c) => <li>{c}</li>)}
+      </ol>
+      <div style="margin-top:24px;display:grid;gap:12px">
+        <button type="button" class="btn btn-primary" data-claim={t.id}>{t.guide.claimCta}</button>
+      </div>
+    </div>
+  </dialog>
+))}
+
+<!-- שאלון מיקוד -->
+<dialog class="modal" id="quiz-dialog" aria-labelledby="quiz-title">
+  <div class="modal__inner">
+    <button type="button" class="icon-btn modal__close" aria-label={ui.close} data-close-dialog><Icon name="close" /></button>
+    <h2 id="quiz-title">{quiz.title}</h2>
+    <p class="modal__intro">{quiz.intro}</p>
+    <div class="quiz__progress" aria-hidden="true">{quiz.questions.map(() => <span></span>)}</div>
+    {quiz.questions.map((qq, i) => (
+      <fieldset class="quiz__step" data-step={i} hidden={i !== 0} style="border:0;padding:0;margin:0">
+        <legend class="quiz__q">{qq.text}</legend>
+        <div class="quiz__opts">
+          {qq.options.map((o) => (
+            <button type="button" class="quiz__opt" data-score={JSON.stringify(o.score)}>{o.label}</button>
+          ))}
+        </div>
+        {i > 0 && <div class="quiz__nav"><button type="button" class="link link-muted" data-quiz-back>{quiz.back}</button></div>}
+      </fieldset>
+    ))}
+    <div class="quiz__result" data-quiz-result hidden aria-live="polite">
+      <p class="quiz__result-title">{quiz.resultTitle}</p>
+      {tracks.map((t) => (
+        <div data-result-for={t.id} hidden>
+          <span class="tag">{t.tag}</span>
+          <h3 tabindex="-1">{t.title}</h3>
+          <p class="modal__intro" style="margin:0">{t.guide.prizeText}</p>
+          <div class="btns">
+            <button type="button" class="btn btn-primary" data-claim={t.id}>{t.guide.claimCta}</button>
+            <a class="btn btn-quiet" href={t.route}>{quiz.toTrack}</a>
+          </div>
+        </div>
+      ))}
+      <div class="quiz__nav"><button type="button" class="link link-muted" data-quiz-restart>{quiz.restart}</button></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- שאלה אנונימית -->
+<dialog class="modal" id="question-dialog" aria-labelledby="question-title">
+  <div class="modal__inner">
+    <button type="button" class="icon-btn modal__close" aria-label={ui.close} data-close-dialog><Icon name="close" /></button>
+    <div data-q-view="form">
+      <h2 id="question-title">{q.title}</h2>
+      <p class="modal__intro">{q.intro}</p>
+      <form class="form" data-form="question" data-form-id="question" novalidate>
+        <div class="hp" aria-hidden="true"><label for="q-website">אתר</label><input id="q-website" type="text" name="website" tabindex="-1" autocomplete="off" /></div>
+        <input type="hidden" name="started_at" />
+        <div class="field">
+          <label for="q-topic">{q.topic}</label>
+          <select id="q-topic" name="segment">
+            <option value="">{q.topicAny}</option>
+            {faqSection.tabs.map((t) => <option value={t.id}>{t.label}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-text">{q.text}</label>
+          <textarea id="q-text" name="question" required maxlength="1500" aria-describedby="q-text-err"></textarea>
+          <span class="field__error" id="q-text-err" role="alert"></span>
+        </div>
+        <p class="form__status" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block" data-label={q.submit} data-sending={f.sending}>{q.submit}</button>
+      </form>
+    </div>
+    <div class="success" data-q-view="success" hidden>
+      <h2 tabindex="-1">{q.successTitle}</h2>
+      <p class="modal__intro">{q.successText}</p>
+      <button type="button" class="btn btn-quiet" data-close-dialog>{ui.close}</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- הצהרת פרטיות תמציתית -->
+<dialog class="modal modal--wide" id="privacy-dialog" aria-labelledby="privacy-title">
+  <div class="modal__inner legal">
+    <button type="button" class="icon-btn modal__close" aria-label={ui.close} data-close-dialog><Icon name="close" /></button>
+    <h2 id="privacy-title">{privacy.title}</h2>
+    {privacy.points.map((p) => (<><h3 style="font-size:1.125rem;margin:20px 0 6px">{p.h}</h3><p style="color:var(--ink-2);margin:0">{p.p}</p></>))}
+    <p style="margin-top:24px"><a class="link" href="/privacy">לעמוד המלא ←</a></p>
+  </div>
+</dialog>
+
+<!-- Exit Intent (דסקטופ בלבד) -->
+<dialog class="modal" id="exit-dialog" aria-labelledby="exit-title">
+  <div class="modal__inner">
+    <button type="button" class="icon-btn modal__close" aria-label={ui.close} data-close-dialog><Icon name="close" /></button>
+    <h2 id="exit-title">{nudges.exit.title}</h2>
+    <p class="modal__intro">{nudges.exit.text}</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn btn-primary" href="/#paths" data-close-dialog-link>{nudges.exit.cta}</a>
+      <button type="button" class="btn btn-quiet" data-close-dialog>{nudges.exit.dismiss}</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- תפריט נגישות מובנה -->
+<dialog class="modal a11y-panel" id="a11y-dialog" aria-labelledby="a11y-title">
+  <div class="modal__inner">
+    <button type="button" class="icon-btn modal__close" aria-label={ui.close} data-close-dialog><Icon name="close" /></button>
+    <h2 id="a11y-title">{a11yMenu.title}</h2>
+    <div class="a11y-row">
+      <span id="a11y-size-label">{a11yMenu.textSize}</span>
+      <div class="seg" role="group" aria-labelledby="a11y-size-label">
+        {a11yMenu.sizes.map((s) => <button type="button" data-a11y-size={s.id} aria-pressed={s.id === '1' ? 'true' : 'false'}>{s.label}</button>)}
+      </div>
+    </div>
+    {([['contrast', a11yMenu.contrast], ['motion', a11yMenu.motion], ['links', a11yMenu.links], ['readable', a11yMenu.readable]] as const).map(([key, label]) => (
+      <div class="a11y-row">
+        <span id={`a11y-${key}-label`}>{label}</span>
+        <button type="button" class="switch" role="switch" aria-checked="false" aria-labelledby={`a11y-${key}-label`} data-a11y-toggle={key}></button>
+      </div>
+    ))}
+    <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="link link-muted" data-a11y-reset>{a11yMenu.reset}</button>
+      <a class="link" href="/accessibility">{a11yMenu.statement}</a>
+    </div>
+  </div>
+</dialog>

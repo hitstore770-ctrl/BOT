@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { brand, forms, tracks } from '../config/contentConfig';
+---
+<BaseLayout title={`תודה — ${brand.nameNatural}`} noindex orgGraph={false}>
+  <section class="section">
+    <div class="container prose">
+      <span class="eyebrow">{brand.name}</span>
+      <h1 style="font-size:clamp(2.125rem,1.5rem+2.6vw,3.25rem);font-weight:300;margin-bottom:16px">{forms.claim.successTitle}</h1>
+      <p style="color:var(--ink-2);font-size:1.125rem">{forms.claim.successText}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px">
+        {tracks.map((t) => (
+          <a class="btn btn-primary" href={t.guide.pdf} target="_blank" rel="noopener" data-thanks-pdf={t.id} hidden>{forms.claim.openPdf}</a>
+        ))}
+        <a class="btn btn-quiet" href="/portal" data-thanks-portal>{forms.claim.toPortal}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const stage = new URLSearchParams(location.search).get('stage') || '';
+  const btn = document.querySelector<HTMLElement>(`[data-thanks-pdf="${CSS.escape(stage)}"]`);
+  if (btn) btn.hidden = false;
+  const portal = document.querySelector<HTMLAnchorElement>('[data-thanks-portal]');
+  if (portal && stage) portal.href = `/portal?stage=${encodeURIComponent(stage)}`;
+</script>

@@ -1,0 +1,44 @@
+---
+import { brand, footer, tracks, nav, a11yMenu } from '../../config/contentConfig';
+import Icon from '../ui/Icon.astro';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        <p class="footer__brand">{brand.name}</p>
+        <p class="footer__about">{footer.about}</p>
+      </div>
+      <div>
+        <h2>{footer.tracksTitle}</h2>
+        <ul>
+          {tracks.map((t) => <li><a href={t.route}>{t.course.name}</a></li>)}
+        </ul>
+        <h2 class="footer__sub">{footer.guidesTitle}</h2>
+        <ul>
+          {tracks.map((t) => <li><a href={t.guideRoute}>"{t.guide.name}"</a></li>)}
+          <li><a href={nav.portal.href}>{nav.portal.label}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>{footer.infoTitle}</h2>
+        <ul>
+          <li><button type="button" class="link" data-open-dialog="privacy-dialog">{footer.privacy}</button></li>
+          <li><a href="/accessibility">{footer.accessibility}</a></li>
+          <li><button type="button" class="link" data-open-dialog="a11y-dialog">{a11yMenu.title}</button></li>
+          <li><button type="button" class="link" data-reset-cookies>{footer.resetCookies}</button></li>
+          <li>
+            <button type="button" class="footer__exit" data-quick-exit aria-label={`${footer.quickExit} — ${footer.quickExitHint}`}>
+              <Icon name="exit" size={18} /> {footer.quickExit}
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© {year} {brand.nameNatural}</span>
+      <span>האתר מיועד לנשים בלבד</span>
+    </div>
+  </div>
+</footer>

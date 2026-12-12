@@ -1,0 +1,40 @@
+---
+/**
+ * סקריפט אתחול סינכרוני קטן ב-<head> (לפני ציור ראשון):
+ * - חסימת חוזרות עם access_denied
+ * - דילוג על השער לסורקים (Googlebot/GPTBot/ClaudeBot/PerplexityBot...) ולמאושרות
+ * - החלת העדפות נגישות ומקטע קהל ללא הבהוב/קפיצת פריסה
+ * גיבוב ה-SHA-256 שלו נכנס אוטומטית ל-CSP בזמן הבנייה (scripts/postbuild.mjs).
+ */
+import { gate } from '../../config/contentConfig';
+const exitUrl = gate.exitUrl;
+---
+<script is:inline define:vars={{ exitUrl }}>
+(function () {
+  var d = document.documentElement;
+  d.classList.add('js');
+  function ck(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } }
+  function st(n) {
+    try { var r = localStorage.getItem('sd_' + n); if (r) { var o = JSON.parse(r); if (Date.now() < o.exp) return o.v; } } catch (e) {}
+    try { return sessionStorage.getItem('sd_' + n); } catch (e) { return null; }
+  }
+  function g(n) { return ck(n) || st(n); }
+  var ua = navigator.userAgent || '';
+  var bot = /googlebot|google-inspectiontool|storebot-google|bingbot|duckduckbot|applebot|yandexbot|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-user|claude-searchbot|anthropic-ai|perplexitybot|perplexity-user|facebookexternalhit|twitterbot|linkedinbot/i.test(ua);
+  if (bot) d.classList.add('is-bot');
+  if (!bot && g('access_denied') === 'true') { location.replace(exitUrl); return; }
+  if (bot || g('gender_verified') === 'true') d.classList.add('gate-ok');
+  var seg = g('user_segment');
+  if (seg && /^(shidduchim|kalla|coaching30)$/.test(seg)) d.setAttribute('data-segment', seg);
+  try {
+    var a = JSON.parse(g('a11y_prefs') || 'null');
+    if (a) {
+      if (a.size && a.size !== '1') d.setAttribute('data-text-size', a.size);
+      if (a.contrast) d.classList.add('a11y-contrast');
+      if (a.motion) d.classList.add('a11y-no-motion');
+      if (a.links) d.classList.add('a11y-links');
+      if (a.readable) d.classList.add('a11y-readable');
+    }
+  } catch (e) {}
+})();
+</script>

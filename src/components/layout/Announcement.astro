@@ -1,0 +1,7 @@
+---
+import { admin } from '../../config/contentConfig';
+const a = admin.announcement;
+---
+<div class="announce" id="announce" data-live="announcement" hidden={!a.enabled}>
+  <a href={a.href} data-track-event="announcement_click">{a.text}</a>
+</div>

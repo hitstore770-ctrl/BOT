@@ -1,0 +1,41 @@
+---
+import { hero, tracks } from '../../config/contentConfig';
+import AudioPlayer from './AudioPlayer.astro';
+---
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <div>
+      <span class="eyebrow">{hero.eyebrow}</span>
+      <h1 id="hero-title">{hero.title}</h1>
+      <p class="hero__sub">{hero.subtitle}</p>
+      <div class="hero__actions">
+        <a class="btn btn-primary" href="#paths" data-track-event="hero_cta">{hero.cta}</a>
+      </div>
+      <AudioPlayer />
+    </div>
+    <aside aria-label={hero.timelineLabel}>
+      {tracks.map((t) => (
+        <div class="returning" data-for={t.id}>
+          <a href={t.route} data-track-event="returning_click" data-track-label={t.id}>{hero.returning.prefix} {t.returningLabel} {hero.returning.suffix}</a>
+        </div>
+      ))}
+      <div class="timeline">
+        <span class="timeline__label">{hero.timelineLabel}</span>
+        <ol>
+          {tracks.map((t) => (
+            <li>
+              <a href={`#path-${t.id}`} data-segment-pick={t.id} data-scroll-card={t.id}>
+                <span class="timeline__num">{t.index}</span>
+                <span>
+                  <span class="timeline__title">{t.timelineTitle}</span>
+                  <span class="timeline__note">{t.timelineNote}</span>
+                </span>
+                <span class="timeline__arrow" aria-hidden="true">←</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </aside>
+  </div>
+</section>

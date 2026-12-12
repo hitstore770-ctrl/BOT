@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import Paths from '../components/home/Paths.astro';
+import Letter from '../components/home/Letter.astro';
+import Pillars from '../components/home/Pillars.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import ArticlesFaq from '../components/home/ArticlesFaq.astro';
+import Closing from '../components/home/Closing.astro';
+---
+<BaseLayout includeFaqSchema>
+  <Hero />
+  <Paths />
+  <Letter />
+  <Pillars />
+  <Testimonials />
+  <ArticlesFaq />
+  <Closing />
+</BaseLayout>

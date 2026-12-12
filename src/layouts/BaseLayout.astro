@@ -1,0 +1,121 @@
+---
+import '../styles/global.css';
+import { brand, seo, tracks, admin, contact, closing, forms, integrations, nudges } from '../config/contentConfig';
+import Fonts from '../components/layout/Fonts.astro';
+import BootScript from '../components/layout/BootScript.astro';
+import Gate from '../components/layout/Gate.astro';
+import Announcement from '../components/layout/Announcement.astro';
+import Header from '../components/layout/Header.astro';
+import Drawer from '../components/layout/Drawer.astro';
+import Footer from '../components/layout/Footer.astro';
+import Dialogs from '../components/dialogs/Dialogs.astro';
+import Overlays from '../components/layout/Overlays.astro';
+import { siteGraph } from '../lib/schema';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  /** בלוקי JSON-LD נוספים לדף */
+  jsonLd?: object[];
+  /** האם לכלול את גרף הארגון/אנשים/קורסים (ברירת מחדל: כן) */
+  orgGraph?: boolean;
+  includeFaqSchema?: boolean;
+}
+
+const {
+  title = seo.homeTitle,
+  description = seo.homeDescription,
+  noindex = false,
+  ogType = 'website',
+  jsonLd = [],
+  orgGraph = true,
+  includeFaqSchema = false,
+} = Astro.props;
+
+const site = (Astro.site?.toString() ?? 'https://www.example.com').replace(/\/$/, '');
+const pathname = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+const canonical = `${site}${pathname === '/' ? '/' : pathname}`;
+const ogImage = `${site}${seo.ogImage}`;
+
+const graphs = [...(orgGraph ? [siteGraph(site, { includeFaq: includeFaqSchema })] : []), ...jsonLd];
+
+/** תצורה מינימלית לצד הלקוח (JSON שאינו מורץ — תואם CSP) */
+const clientConfig = {
+  whatsappNumber: contact.whatsappNumber,
+  whatsappDefault: closing.whatsappDefault,
+  tracks: Object.fromEntries(
+    tracks.map((t) => [t.id, {
+      route: t.route, guideRoute: t.guideRoute, pdf: t.guide.pdf, label: t.label, returningLabel: t.returningLabel,
+      whatsappText: t.whatsappText, shareText: t.shareText, claimCta: t.guide.claimCta, claimedCta: t.guide.claimedCta, guideName: t.guide.name,
+    }]),
+  ),
+  admin,
+  integrations,
+  errors: forms.errors,
+  discreetTitle: brand.discreetTabTitle,
+  nudges,
+  site,
+};
+---
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <BootScript />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#FAF8F5" />
+    <meta name="color-scheme" content="light" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="author" content={brand.nameNatural} />
+
+    <!-- Open Graph צנוע (תצוגה מקדימה בוואטסאפ: טיפוגרפיה בלבד, ללא תמונות אנשים) -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={seo.locale} />
+    <meta property="og:site_name" content={brand.nameNatural} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={seo.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <Fonts />
+
+    {graphs.map((g) => <script type="application/ld+json" set:html={JSON.stringify(g)} />)}
+  </head>
+  <body>
+    <Gate />
+    <div id="site" inert>
+      <a class="skip-link" href="#main">דילוג לתוכן</a>
+      <Announcement />
+      <Header />
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+      <Footer />
+      <Overlays />
+      <Drawer />
+      <Dialogs />
+    </div>
+    <script is:inline>if(document.documentElement.classList.contains('gate-ok'))document.getElementById('site').removeAttribute('inert');</script>
+    <script type="application/json" id="client-config" set:html={JSON.stringify(clientConfig)} />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

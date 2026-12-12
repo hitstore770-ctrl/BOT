@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { notFound, tracks, brand } from '../config/contentConfig';
+---
+<BaseLayout title={`העמוד לא נמצא — ${brand.nameNatural}`} noindex orgGraph={false}>
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow" style="font-family:var(--serif);font-size:1rem">404</span>
+      <h1 style="font-size:clamp(2.25rem,1.6rem+2.6vw,3.5rem);font-weight:300;margin-bottom:16px">{notFound.title}</h1>
+      <p style="color:var(--ink-2);font-size:1.125rem;margin-bottom:40px">{notFound.text}</p>
+      <div class="timeline" style="max-width:560px">
+        <ol>
+          {tracks.map((t) => (
+            <li>
+              <a href={t.route} data-segment-pick={t.id}>
+                <span class="timeline__num">{t.index}</span>
+                <span><span class="timeline__title">{t.timelineTitle}</span><span class="timeline__note">{t.timelineNote}</span></span>
+                <span class="timeline__arrow" aria-hidden="true">←</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p style="margin-top:32px"><a class="link" href="/">{notFound.home}</a></p>
+    </div>
+  </section>
+</BaseLayout>

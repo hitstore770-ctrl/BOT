@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articles, trackById, ui, brand } from '../../config/contentConfig';
+import { readingMinutes, formatHebrewDate } from '../../lib/utils';
+import { articleNode, breadcrumbNode } from '../../lib/schema';
+import type { Article } from '../../config/contentConfig';
+
+export function getStaticPaths() {
+  return articles.map((a) => ({ params: { slug: a.slug }, props: { article: a } }));
+}
+const { article: a } = Astro.props as { article: Article };
+const t = trackById(a.segment);
+const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
+---
+<BaseLayout
+  title={`${a.title} — ${brand.nameNatural}`}
+  description={a.excerpt}
+  ogType="article"
+  jsonLd={[articleNode(site, a), breadcrumbNode(site, [{ name: 'דף הבית', path: '/' }, { name: a.title, path: `/articles/${a.slug}` }])]}
+>
+  <article>
+    <header class="page-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="פירורי לחם"><a href="/">דף הבית</a> / <a href="/#learn">קריאה של 3 דקות</a></nav>
+        <span class="eyebrow">{t.label}</span>
+        <h1>{a.title}</h1>
+        <p>{a.excerpt}</p>
+        <div class="article-meta">
+          <span>{brand.nameNatural}</span>
+          <span>{ui.readingTime(readingMinutes(a))}</span>
+          <span>{ui.updated}: <time datetime={a.updated}>{formatHebrewDate(a.updated)}</time></span>
+        </div>
+      </div>
+    </header>
+    <div class="section">
+      <div class="container article-body">
+        {a.body.map((b) => (<>{b.h && <h2>{b.h}</h2>}<p>{b.p}</p></>))}
+        <aside class="panel" style="margin-top:48px">
+          <p style="font-family:var(--serif);font-size:1.25rem;margin-bottom:8px">"{t.guide.name}"</p>
+          <p style="color:var(--ink-2)">{t.guide.prizeText}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center">
+            <a class="btn btn-primary" href={t.guideRoute} data-claim={t.id} data-claim-btn={t.id}>{t.guide.claimCta}</a>
+            <a class="link" href={t.route}>{t.secondaryCta}</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

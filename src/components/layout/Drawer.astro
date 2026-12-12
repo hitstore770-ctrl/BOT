@@ -1,0 +1,37 @@
+---
+import { brand, nav, tracks, ui, closing } from '../../config/contentConfig';
+import { whatsappLink } from '../../lib/utils';
+import Icon from '../ui/Icon.astro';
+---
+<dialog class="drawer" id="drawer" aria-label="תפריט">
+  <div class="drawer__inner">
+    <div class="drawer__top">
+      <a class="logo" href="/">
+        <span class="logo__name">{brand.name}</span>
+        <span class="logo__sub">{brand.tagline}</span>
+      </a>
+      <button type="button" class="icon-btn" aria-label={ui.menuClose} data-drawer-close><Icon name="close" /></button>
+    </div>
+    <ul class="drawer__list">
+      {tracks.map((t) => (
+        <li>
+          <a href={t.route} data-segment-pick={t.id}>
+            <span class="drawer__num">{t.index}</span>
+            <span class="drawer__label">{t.label}</span>
+            <span class="drawer__note">{t.ageNote}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="drawer__secondary">
+      <a href={nav.portal.href}>{nav.portal.label}</a>
+      <a href="/#faq" data-drawer-close-link>שאלות ותשובות</a>
+      <a href="/#paths" data-drawer-close-link>{nav.cta.label}</a>
+    </div>
+    <div class="drawer__bottom">
+      <a class="btn btn-primary btn-block" href={whatsappLink(closing.whatsappDefault)} target="_blank" rel="noopener" data-wa-dynamic data-track-event="whatsapp_click" data-track-label="drawer">
+        <Icon name="whatsapp" /> {nav.drawerWhatsapp}
+      </a>
+    </div>
+  </div>
+</dialog>

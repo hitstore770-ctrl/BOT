@@ -1,0 +1,49 @@
+---
+/**
+ * טופס קבלת חוברת (ליד). משמש במודל ה-Quick-Claim ובדפי הנחיתה.
+ * כולל: נירמול טלפון, הצעת תיקון מייל, Honeypot, מלכודת זמן, נעילת שליחה כפולה,
+ * שמירת טיוטה ב-localStorage ושדות UTM נסתרים שמתמלאים אוטומטית.
+ */
+import { forms, type Segment } from '../../config/contentConfig';
+interface Props { id: string; segment?: Segment; }
+const { id, segment = '' } = Astro.props;
+const f = forms.claim;
+---
+<form class="form" data-form="lead" data-form-id={id} novalidate>
+  <input type="hidden" name="segment" value={segment} />
+  <input type="hidden" name="utm_source" />
+  <input type="hidden" name="utm_medium" />
+  <input type="hidden" name="utm_campaign" />
+  <input type="hidden" name="referrer" />
+  <input type="hidden" name="landing" />
+  <input type="hidden" name="started_at" />
+  <div class="hp" aria-hidden="true">
+    <label for={`${id}-website`}>אתר</label>
+    <input id={`${id}-website`} type="text" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="field">
+    <label for={`${id}-name`}>{f.name}</label>
+    <input id={`${id}-name`} name="name" type="text" autocomplete="given-name" required maxlength="60" aria-describedby={`${id}-name-err`} />
+    <span class="field__error" id={`${id}-name-err`} role="alert"></span>
+  </div>
+  <div class="field">
+    <label for={`${id}-phone`}>{f.phone}</label>
+    <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required maxlength="20" placeholder="050-1234567" aria-describedby={`${id}-phone-hint ${id}-phone-err`} />
+    <span class="field__hint" id={`${id}-phone-hint`}>{f.phoneHint}</span>
+    <span class="field__error" id={`${id}-phone-err`} role="alert"></span>
+  </div>
+  <div class="field">
+    <label for={`${id}-email`}>{f.email}</label>
+    <input id={`${id}-email`} name="email" type="email" inputmode="email" autocomplete="email" dir="ltr" required maxlength="120" aria-describedby={`${id}-email-err ${id}-email-suggest`} />
+    <span class="suggest" id={`${id}-email-suggest`} aria-live="polite"></span>
+    <span class="field__error" id={`${id}-email-err`} role="alert"></span>
+  </div>
+  <label class="check">
+    <input type="checkbox" name="marketing" value="yes" />
+    <span>{f.marketing}</span>
+  </label>
+  <p class="form__status" role="alert" aria-live="assertive"></p>
+  <button type="submit" class="btn btn-primary btn-block" data-label={f.submit} data-sending={f.sending}>{f.submit}</button>
+  <p class="form__note">{f.privacyNote} <button type="button" class="link link-muted" data-open-dialog="privacy-dialog">הצהרת פרטיות</button></p>
+</form>

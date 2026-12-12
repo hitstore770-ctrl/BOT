@@ -7,7 +7,7 @@ import { onGatePassed } from './bus';
 import { initAnalytics } from './analytics';
 import { initErrors } from './errors';
 import { captureUtm, readStageParam } from './segment';
-import { initHeader, initReveal, initDiscreetTitle, initSegmentPickers } from './ui';
+import { initHeader, initDiscreetTitle, initSegmentPickers } from './ui';
 import { initDialogs, initDrawer } from './dialogs';
 import { initTestimonials, initFaq, initAccordions } from './tabs';
 import { initAudio } from './audio';
@@ -37,7 +37,6 @@ safe(captureUtm);
 
 // ממשק
 safe(initHeader);
-safe(initReveal);
 safe(initDiscreetTitle);
 safe(initSegmentPickers);
 safe(initDialogs);

@@ -1,5 +1,5 @@
 /**
- * ממשק כללי: Header מתכווץ, פס התקדמות, חזרה למעלה, חשיפה בגלילה,
+ * ממשק כללי: Header מתכווץ, פס התקדמות, חזרה למעלה, פס פעולה במובייל,
  * כותרת לשונית דיסקרטית, גלילה לכרטיסיות ובחירת מקטע.
  */
 import { $, $$, config, isSegment, reducedMotion } from './config';
@@ -10,6 +10,7 @@ export function initHeader() {
   const header = $('#header');
   const bar = $('.progress', header ?? document);
   const toTop = $('[data-to-top]');
+  const floats = [$('[data-mbar]'), $('.fab')];
   let ticking = false;
 
   const update = () => {
@@ -21,6 +22,8 @@ export function initHeader() {
     header?.classList.toggle('is-compact', y > 24);
     bar?.style.setProperty('--progress', p.toFixed(4));
     toTop?.classList.toggle('is-visible', p >= 0.5);
+    // פס פעולה במובייל + וואטסאפ צף בדסקטופ: מופיעים רק אחרי שה-Hero נגלל
+    floats.forEach((el) => el?.classList.toggle('is-visible', y > innerHeight * 0.6));
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener('resize', update, { passive: true });
@@ -30,23 +33,6 @@ export function initHeader() {
     scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
     ($('.logo') as HTMLElement | null)?.focus({ preventScroll: true });
   });
-}
-
-export function initReveal() {
-  const items = $$('.reveal');
-  if (!('IntersectionObserver' in window) || reducedMotion()) {
-    items.forEach((el) => el.classList.add('is-in'));
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (en.isIntersecting) {
-        en.target.classList.add('is-in');
-        io.unobserve(en.target);
-      }
-    });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
-  items.forEach((el) => io.observe(el));
 }
 
 export function initDiscreetTitle() {

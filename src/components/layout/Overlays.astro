@@ -1,5 +1,5 @@
 ---
-import { consentBanner, nudges, ui, closing } from '../../config/contentConfig';
+import { consentBanner, nudges, ui, closing, nav } from '../../config/contentConfig';
 import { whatsappLink } from '../../lib/utils';
 import Icon from '../ui/Icon.astro';
 ---
@@ -15,7 +15,7 @@ import Icon from '../ui/Icon.astro';
   <div class="consent__actions">
     <button type="button" class="btn btn-primary btn-small" data-consent="all">{consentBanner.accept}</button>
     <button type="button" class="btn btn-quiet btn-small" data-consent="essential">{consentBanner.essential}</button>
-    <button type="button" class="link link-muted" data-open-dialog="privacy-dialog" style="font-size:.875rem">{consentBanner.more}</button>
+    <button type="button" class="link link-muted consent__more" data-open-dialog="privacy-dialog">{consentBanner.more}</button>
   </div>
 </section>
 
@@ -26,4 +26,11 @@ import Icon from '../ui/Icon.astro';
     <button type="button" class="btn btn-quiet btn-small" data-dismiss-nudge>{nudges.visit.dismiss}</button>
   </div>
 </div>
+<!-- פס פעולה תחתון — מובייל בלבד (מחליף את הכפתור הצף) -->
+<nav class="mbar" aria-label="פעולות מהירות" data-mbar>
+  <a class="btn btn-primary mbar__main" href={nav.cta.href} data-scroll-paths data-track-event="mbar_cta">{nav.cta.label}</a>
+  <a class="mbar__wa" href={whatsappLink(closing.whatsappDefault)} target="_blank" rel="noopener" data-wa-dynamic data-track-event="whatsapp_click" data-track-label="mbar" aria-label="התייעצות בוואטסאפ">
+    <Icon name="whatsapp" size={22} />
+  </a>
+</nav>
 <div class="visually-hidden" aria-live="polite" id="live-region"></div>

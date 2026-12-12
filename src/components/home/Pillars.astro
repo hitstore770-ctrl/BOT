@@ -7,10 +7,10 @@ const showZoom = z.enabled && new Date(z.start).getTime() > Date.now();
 ---
 <section class="section section--sand" id="how" aria-labelledby="how-title">
   <div class="container">
-    <header class="section-head reveal"><h2 id="how-title">{pillars.title}</h2></header>
+    <header class="section-head"><h2 id="how-title">{pillars.title}</h2></header>
     <div class="pillars">
       {pillars.items.map((p) => (
-        <div class="pillar reveal">
+        <div class="pillar">
           <span class="pillar__n" aria-hidden="true">{p.n}</span>
           <h3>{p.title}</h3>
           <p>{p.text}</p>
@@ -18,7 +18,7 @@ const showZoom = z.enabled && new Date(z.start).getTime() > Date.now();
       ))}
     </div>
     {showZoom && (
-      <div class="zoom-strip reveal" data-zoom data-start={z.start} data-duration={z.durationMinutes} data-title={z.title} data-details={z.details}>
+      <div class="zoom-strip" data-zoom data-start={z.start} data-duration={z.durationMinutes} data-title={z.title} data-details={z.details}>
         <span class="zoom-strip__label">{pillars.zoomLabel}</span>
         <span class="zoom-strip__date">{formatZoomDate(z.start)}</span>
         <span class="zoom-strip__actions">

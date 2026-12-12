@@ -8,27 +8,27 @@ const { track: t, site } = Astro.props;
 const shareUrl = `${site}${t.guideRoute}?utm_source=whatsapp&utm_medium=share&utm_campaign=${t.id}`;
 const waitlist = admin.waitlist[t.id];
 ---
-<article class="card reveal" id={`path-${t.id}`} data-card={t.id} aria-labelledby={`path-${t.id}-title`}>
-  <div class="card__top">
-    <span class="tag">{t.tag}</span>
+<article class="card" id={`path-${t.id}`} data-card={t.id} aria-labelledby={`path-${t.id}-title`}>
+  <div class="card__stage" data-track={t.id}>
+    <Booklet track={t} />
     {t.id === 'coaching30' && admin.coachingAvailability.enabled && (
-      <span class="badge" data-live="coachingAvailability">{admin.coachingAvailability.text}</span>
+      <span class="badge card__badge" data-live="coachingAvailability">{admin.coachingAvailability.text}</span>
     )}
   </div>
-  <h3 id={`path-${t.id}-title`}>{t.title}</h3>
-  <p class="card__desc">{t.description}</p>
-  <div class="prize">
-    <Booklet track={t} />
+  <div class="card__body">
+    <span class="tag">{t.tag}</span>
+    <h3 id={`path-${t.id}-title`}>{t.title}</h3>
+    <p class="card__desc">{t.description}</p>
     <p class="prize__text">{t.guide.prizeText}</p>
-  </div>
-  <button type="button" class="link card__peek" data-open-dialog={`peek-${t.id}`} data-track-event="peek_open" data-track-label={t.id}>{gateway.peekLabel}</button>
-  <div class="card__actions">
-    <a class="btn btn-primary btn-block" href={t.guideRoute} data-claim={t.id} data-claim-btn={t.id}>{t.guide.claimCta}</a>
-    <a class="link card__secondary" href={t.route} data-segment-pick={t.id} data-waitlist={waitlist ? 'true' : undefined}>{waitlist ? t.waitlistCta : t.secondaryCta}</a>
-  </div>
-  <div class="card__share">
-    <a class="share-btn" href={shareLink(`${t.shareText} ${shareUrl}`)} target="_blank" rel="noopener" data-track-event="share_whatsapp" data-track-label={t.id}>
-      <Icon name="whatsapp" size={18} /> {gateway.shareLabel}
-    </a>
+    <button type="button" class="link card__peek" data-open-dialog={`peek-${t.id}`} data-track-event="peek_open" data-track-label={t.id}>{gateway.peekLabel}</button>
+    <div class="card__actions">
+      <a class="btn btn-primary btn-block" href={t.guideRoute} data-claim={t.id} data-claim-btn={t.id}>{t.guide.claimCta}</a>
+      <a class="link card__secondary" href={t.route} data-segment-pick={t.id} data-waitlist={waitlist ? 'true' : undefined}>{waitlist ? t.waitlistCta : t.secondaryCta}</a>
+    </div>
+    <div class="card__share">
+      <a class="share-btn" href={shareLink(`${t.shareText} ${shareUrl}`)} target="_blank" rel="noopener" data-track-event="share_whatsapp" data-track-label={t.id}>
+        <Icon name="whatsapp" size={18} /> {gateway.shareLabel}
+      </a>
+    </div>
   </div>
 </article>

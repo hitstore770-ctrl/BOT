@@ -3,7 +3,7 @@ import { testimonials } from '../../config/contentConfig';
 ---
 <section class="section" id="testimonials" aria-labelledby="testimonials-title">
   <div class="container">
-    <header class="section-head reveal"><h2 id="testimonials-title">{testimonials.title}</h2></header>
+    <header class="section-head"><h2 id="testimonials-title">{testimonials.title}</h2></header>
     <div class="tabs" role="tablist" aria-label="סינון לפי מסלול" data-tabs="testimonials">
       {testimonials.tabs.map((t, i) => (
         <button type="button" class="tab" role="tab" id={`tt-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls="testimonials-panel" tabindex={i === 0 ? 0 : -1} data-filter={t.id}>{t.label}</button>
@@ -11,7 +11,7 @@ import { testimonials } from '../../config/contentConfig';
     </div>
     <div class="quotes" id="testimonials-panel" role="tabpanel" aria-labelledby="tt-all" tabindex="0">
       {testimonials.items.map((it) => (
-        <figure class="quote reveal" data-segment={it.segment}>
+        <figure class="quote" data-segment={it.segment}>
           {it.display === 'whatsapp' ? (
             <div class="wa-shot" role="img" aria-label={`צילום הודעת וואטסאפ (פרטים מזהים מטושטשים): ${it.text}`}>
               <div class="wa-shot__head" aria-hidden="true"><span class="wa-shot__avatar"></span><span class="wa-shot__name">משתתפת</span></div>

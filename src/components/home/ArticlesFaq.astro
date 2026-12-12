@@ -4,13 +4,13 @@ import { readingMinutes, formatHebrewDate } from '../../lib/utils';
 ---
 <section class="section section--sand" id="learn" aria-labelledby="articles-title">
   <div class="container">
-    <header class="section-head reveal">
+    <header class="section-head">
       <h2 id="articles-title">{articlesSection.title}</h2>
       <p>{articlesSection.subtitle}</p>
     </header>
     <div class="articles">
       {articles.map((a) => (
-        <a class="article-card reveal" href={`/articles/${a.slug}`}>
+        <a class="article-card" href={`/articles/${a.slug}`}>
           <span class="article-card__meta">
             <span>{trackById(a.segment).label}</span>
             <span>{ui.readingTime(readingMinutes(a))}</span>
@@ -24,7 +24,7 @@ import { readingMinutes, formatHebrewDate } from '../../lib/utils';
     </div>
 
     <div id="faq">
-      <header class="section-head reveal">
+      <header class="section-head">
         <h2>{faqSection.title}</h2>
         <p>{faqSection.subtitle}</p>
       </header>
